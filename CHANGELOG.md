@@ -1,37 +1,6 @@
 # Changelog
 
-## 0.9.0 (2026-11-05)
-
-- Changed: the documentation is reorganized around a user guide that describes how
-  motions, peak calculators and tools fit together; the tutorials and quickstart
-  code, which used keywords that do not exist, is corrected. The example notebooks,
-  which used the removed `SourceTheoryMotion`, are replaced by two that are executed
-  by the tests.
-- Changed: `pyexcel`, `pyexcel-io` and `pyexcel-xlsx` are no longer required
-  dependencies. They are only used to read and write spreadsheets and are in
-  the new `cli` extra (`pip install pyRVT[cli]`); reading or writing a
-  spreadsheet without them raises an `ImportError` that says so.
-- Fixed: `RvtMotion.calc_arias_intensity` was half the correct value, and
-  `calc_cav`, which is computed from it, was low by a factor of `2**0.496`.
-- Fixed: the Boore and Thompson calculators raise `ValueError` outside the
-  magnitude and distance of their coefficient tables instead of returning NaN,
-  and `TM87` honours `use_nonstationarity_factor`.
-- Added: `calc_osc_accels` warns when the frequency grid is too coarse to
-  resolve the oscillator.
-- Fixed: `read_at2` reads both NGA-West1 and NGA-West2 headers.
-- Changed: adopted [SPEC 0](https://scientific-python.org/specs/spec-0000/) for
-  version support -- Python minors from the last 36 months, core dependencies
-  from the last 24 months. **Minimum Python is now 3.13** (was 3.10), and
-  dependency lower bounds are declared explicitly: `numpy>=2.2`,
-  `numba>=0.61`, `scipy>=1.15`. CI now runs 3.13 and 3.14. The dated
-  drop schedule is in `pyproject.toml`.
-
-  The old `>=3.10` floor was already unmet in practice: numpy, scipy, pandas,
-  matplotlib and pint all require >=3.11, so a 3.10 install silently resolved
-  to a much older stack (pandas 2.3 rather than 3.0, numpy 2.2 rather than
-  2.5). That forced the lockfile to fork on `python_full_version < '3.11'` into 11 duplicated packages.
-
-- Changed: dropped the `tomli ; python_version < '3.11'` test marker, now dead.
+## 2.0.0 (unreleased)
 
 **Breaking changes**:
 
