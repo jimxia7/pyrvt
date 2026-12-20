@@ -142,7 +142,7 @@ def calc_moments(
     Parameters
     ----------
     freqs : array_like
-        Frequency of the Fourier amplitude spectrum (Hz)
+        Frequency of the Fourier amplitude spectrum [Hz]
     fourier_amps : array_like
         Amplitude of the Fourier amplitude spectrum.
     orders : list
@@ -172,7 +172,7 @@ class SquaredSpectrum:
     Parameters
     ----------
     freqs : array_like
-        Frequency of the Fourier amplitude spectrum (Hz)
+        Frequency of the Fourier amplitude spectrum [Hz]
     fourier_amps : array_like
         Amplitude of the Fourier amplitude spectrum.
     """
@@ -218,10 +218,12 @@ class SquaredSpectrum:
 
     @property
     def freqs(self) -> np.ndarray:
+        """Frequencies [Hz] of the spectrum."""
         return self._freqs
 
     @property
     def squared_fa(self) -> np.ndarray:
+        """Squared Fourier amplitudes of the spectrum."""
         return self._squared_fa
 
 
@@ -289,7 +291,7 @@ class Calculator(ABC):
             defined as the duration between the 5% and 75% normalized Arias
             intensity [sec].
         freqs : array_like
-            Frequency of the Fourier amplitude spectrum (Hz).
+            Frequency of the Fourier amplitude spectrum [Hz].
         fourier_amps : array_like
              Amplitude of the Fourier amplitude spectrum with a single degree
              of freedom oscillator already applied if being used. Units are
@@ -348,6 +350,7 @@ class Calculator(ABC):
         sspectrum : SquaredSpectrum
             Instance of `SquaredSpectrum` that defines the frequency content of the
             motion.
+
         Returns
         -------
         duration : float
@@ -371,18 +374,18 @@ class Vanmarcke1975(Calculator):
             \exp\left(-\sqrt{\pi/2} \delta_e x\right)}{\exp(x^2 / 2) -
             1 }\right]
 
-    where $N_z$ is the number of zero crossings, $\delta_e$ is the effective
-    bandwidth ($\delta^{1.2}$).
+    where :math:`N_z` is the number of zero crossings, :math:`\delta_e` is the
+    effective bandwidth (:math:`\delta^{1.2}`).
 
     Typically, the expected value of the peak factor is calculated by integrating over
-    the probability density function (i.e., $f_x(x) = \frac{d}{dx} F_x( x)$):
+    the probability density function (i.e., :math:`f_x(x) = \frac{d}{dx} F_x( x)`):
 
     .. math::
         E[x] = \int_0^\infty x f_x(x) dx
 
-    However, because of the properties of $F_x(x)$, specifically that it has
-    non-zero probabilities for only positive values, $E[x]$ can be computed
-    directly from $F_x(x)$.
+    However, because of the properties of :math:`F_x(x)`, specifically that it has
+    non-zero probabilities for only positive values, :math:`E[x]` can be computed
+    directly from :math:`F_x(x)`.
 
     .. math::
         E[x] = \int_0^\infty 1 - F_x(x) dx.
@@ -426,10 +429,11 @@ class Vanmarcke1975(Calculator):
             Instance of `SquaredSpectrum` that defines the frequency content of the
             motion.
         osc_freq : float
-            Frequency of the oscillator (Hz).
+            Frequency of the oscillator [Hz].
         osc_damping : float
-            Fractional damping of the oscillator (dec). For example, 0.05 for a damping
+            Fractional damping of the oscillator [dec]. For example, 0.05 for a damping
             ratio of 5%.
+
         Returns
         -------
         peak_factor : float
@@ -496,6 +500,7 @@ class Davenport1964(Calculator):
         sspectrum : SquaredSpectrum
             Instance of `SquaredSpectrum` that defines the frequency content of the
             motion.
+
         Returns
         -------
         peak_factor : float
@@ -669,7 +674,7 @@ class ToroMcGuire1987(Davenport1964):
 
         osc_freq = kwds.get("osc_freq", None)
         osc_damping = kwds.get("osc_damping", None)
-        if osc_freq and osc_damping:
+        if self._use_nonstationarity_factor and osc_freq and osc_damping:
             peak_factor *= self.nonstationarity_factor(osc_damping, osc_freq, duration)
 
         return peak_factor
@@ -678,17 +683,18 @@ class ToroMcGuire1987(Davenport1964):
     def nonstationarity_factor(
         cls, osc_damping: float, osc_freq: float, duration: float
     ) -> float:
-        """Compute nonstationarity factor to the peak response.
+        r"""Compute nonstationarity factor to the peak response.
 
-        Vanmarcke (1975) provides a recommendation for scaling the damping of the SDOF
-        oscillator to account for nonstationarity in Equation 8.30:
-        $$
-        \\xi_t = \\frac{\\xi}{1 - \\exp\\left(-4 \\pi \\xi f_n t\\right)}
-        $$
-        Toro and McGuire (1987) simplified this to scale the $X_{rms}$ by:
-        $$
-        n_f = \\sqrt{1 - \\exp\\left(-4 \\pi \\xi f_n T\\right)}
-        $$
+        Vanmarcke (1975) provides a recommendation for scaling the damping of the
+        SDOF oscillator to account for nonstationarity in Equation 8.30:
+
+        .. math::
+            \xi_t = \frac{\xi}{1 - \exp\left(-4 \pi \xi f_n t\right)}
+
+        Toro and McGuire (1987) simplified this to scale the :math:`X_{rms}` by:
+
+        .. math::
+            n_f = \sqrt{1 - \exp\left(-4 \pi \xi f_n T\right)}
 
         The simplified model from Toro and McGuire (1987) is used here.
 
@@ -696,9 +702,9 @@ class ToroMcGuire1987(Davenport1964):
         Parameters
         ----------
         osc_damping : float
-            Oscillator damping (decimal).
+            Oscillator damping [decimal].
         osc_freq : float
-            Oscillator frequency (Hz).
+            Oscillator frequency [Hz].
         duration : float
             Duration of the stationary portion of the ground motion
 
@@ -835,10 +841,11 @@ class BooreJoyner1984(CartwrightLonguetHiggins1956):
             Instance of `SquaredSpectrum` that defines the frequency content of the
             motion.
         osc_damping : float
-            Fractional damping of the oscillator (dec). For example, 0.05 for a damping
+            Fractional damping of the oscillator [dec]. For example, 0.05 for a damping
             ratio of 5%.
         osc_freq : float
             Oscillator frequency [Hz].
+
         Returns
         -------
         duration : float
@@ -896,10 +903,11 @@ class LiuPezeshk1999(BooreJoyner1984):
             Instance of `SquaredSpectrum` that defines the frequency content of the
             motion.
         osc_damping : float
-            Fractional damping of the oscillator (dec). For example, 0.05 for a damping
+            Fractional damping of the oscillator [dec]. For example, 0.05 for a damping
             ratio of 5%.
         osc_freq : float
             Oscillator frequency [Hz].
+
         Returns
         -------
         duration : float
@@ -975,7 +983,7 @@ class BooreThompson(Calculator):
     mag : float
         Magnitude of the event.
     dist : float
-        Distance of the event in (km).
+        Distance of the event in [km].
     ref : str
         Reference for coefficients, either: 'bt12' or 'bt15'
     """
@@ -985,6 +993,12 @@ class BooreThompson(Calculator):
         super().__init__(**kwds)
         region = get_region(region)
         self._COEFS = _BT_INTERPS[(region, ref)](mag, np.log(dist))
+        if not np.all(np.isfinite(self._COEFS)):
+            raise ValueError(
+                f"The magnitude ({mag}) and distance ({dist} km) are outside of "
+                f"the range of the {ref.upper()} coefficients for region "
+                f"'{region}'."
+            )
 
     def _calc_duration_rms(
         self,
@@ -1008,10 +1022,11 @@ class BooreThompson(Calculator):
             Instance of `SquaredSpectrum` that defines the frequency content of the
             motion.
         osc_damping : float
-            Fractional damping of the oscillator (dec). For example, 0.05 for a damping
+            Fractional damping of the oscillator [dec]. For example, 0.05 for a damping
             ratio of 5%.
         osc_freq : float
             Oscillator frequency [Hz].
+
         Returns
         -------
         duration : float
@@ -1045,7 +1060,7 @@ class BooreThompson2012(BooreThompson, BooreJoyner1984):
     mag : float
         Magnitude of the event.
     dist : float
-        Distance of the event in (km).
+        Distance of the event in [km].
 
     Attributes
     ----------
@@ -1087,7 +1102,7 @@ class BooreThompson2015(BooreThompson, Vanmarcke1975):
     mag : float
         Magnitude of the event.
     dist : float
-        Distance of the event in (km).
+        Distance of the event in [km].
 
     Attributes
     ----------
@@ -1129,7 +1144,7 @@ class WangRathje2018(BooreThompson2015):
     mag : float
         Magnitude of the event.
     dist : float
-        Distance of the event in (km).
+        Distance of the event in [km].
 
     Attributes
     ----------
@@ -1186,12 +1201,13 @@ class WangRathje2018(BooreThompson2015):
             Instance of `SquaredSpectrum` that defines the frequency content of the
             motion.
         osc_damping : float
-            Fractional damping of the oscillator (dec). For example, 0.05 for a damping
+            Fractional damping of the oscillator [dec]. For example, 0.05 for a damping
             ratio of 5%.
         osc_freq : float
             Oscillator frequency [Hz].
         site_tf : array_like
             Transfer function for applied to compute site effects.
+
         Returns
         -------
         duration : float
