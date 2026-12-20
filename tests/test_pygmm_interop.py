@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-
-from pyrvt.motions import CompatibleRvtMotion
+from numpy.testing import assert_allclose
 
 pygmm = pytest.importorskip("pygmm")
+from pyrvt.motions import CompatibleRvtMotion
 
 
 @pytest.fixture
@@ -26,10 +26,9 @@ def scenario():
 def test_from_response_spectrum_pygmm(scenario):
     """CompatibleRvtMotion.from_response_spectrum works with a real pygmm RS."""
     rs = pygmm.AbrahamsonSilvaKamai2014(scenario).response_spectrum()
-    # AfshariStewart2016.duration returns a structured array; RVT uses the
-    # duration of the stationary portion, the D5-75 field
+    # AfshariStewart2016.duration returns a structured array; use the D5-95 field
     dur_rec = pygmm.AfshariStewart2016(scenario).duration
-    duration = float(dur_rec["D_5t75"])
+    duration = float(dur_rec["D_5t95"])
 
     motion = CompatibleRvtMotion.from_response_spectrum(rs, duration)
 
@@ -47,7 +46,7 @@ def test_from_response_spectrum_regression(scenario):
     """PGA from RS→RVT path is stable across code changes (regression anchor)."""
     rs = pygmm.AbrahamsonSilvaKamai2014(scenario).response_spectrum()
     dur_rec = pygmm.AfshariStewart2016(scenario).duration
-    duration = float(dur_rec["D_5t75"])
+    duration = float(dur_rec["D_5t95"])
     motion = CompatibleRvtMotion.from_response_spectrum(rs, duration)
     pga = motion.calc_peak()
     # Sanity bounds — real numerical regression added when first value is locked in CI
